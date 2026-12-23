@@ -1,0 +1,768 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<title>三部作品评分台</title>
+
+<style>
+  :root{
+    --paper:#f7f4ee;
+    --ink:#1b1916;
+    --sub:#6f6a5f;
+    --faint:#9a9384;
+    --line:#e3dccd;
+    --red:#9c2f20;
+    --gold:#b08a4b;
+    --silver:#8d9095;
+    --bronze:#a8734d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 20px 56px;}
+
+  /* ===== 页头 ===== */
+  header{padding:28px 0 0;}
+  .eyebrow{font-size:10.5px;letter-spacing:.34em;color:var(--faint);font-weight:500;}
+  h1{
+    font-family:'Noto Serif SC',serif;font-weight:600;font-size:30px;
+    letter-spacing:.05em;margin:8px 0 0;line-height:1.2;
+  }
+  .room{
+    display:flex;align-items:center;gap:8px;margin-top:12px;
+    font-size:11.5px;color:var(--faint);
+  }
+  .room code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+    color:#5b5548;letter-spacing:.02em;
+  }
+  .mini{
+    appearance:none;background:none;border:0;font:inherit;font-size:11.5px;
+    color:var(--red);padding:3px 5px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .eyebrow{cursor:default;user-select:none;-webkit-user-select:none;}
+  #brand span{color:var(--red);letter-spacing:.1em;}
+  .unlock{display:flex;align-items:center;gap:8px;margin-top:12px;}
+  .unlock input{
+    width:110px;border:0;border-bottom:1px solid #d9d0bd;background:transparent;
+    font:inherit;font-size:14px;letter-spacing:.3em;color:var(--ink);
+    padding:4px 2px 6px;outline:none;
+  }
+  .unlock input:focus{border-bottom-color:var(--red);}
+  #passCancel{color:#bdb5a4;}
+
+  /* ===== 标签 ===== */
+  nav{
+    display:flex;gap:26px;margin-top:18px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(var(--paper) 72%,rgba(247,244,238,.92));
+  }
+  .tab{
+    appearance:none;background:none;border:0;font:inherit;font-size:15px;color:#918a7a;
+    padding:11px 1px 12px;position:relative;cursor:pointer;
+  }
+  .tab.on{color:var(--ink);font-weight:500;}
+  .tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red);}
+  .tab b{font-weight:500;font-size:11px;color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums;}
+
+  /* ===== 录分 ===== */
+  .field{margin-top:24px;}
+  .field label{display:block;font-size:11.5px;letter-spacing:.16em;color:var(--faint);margin-bottom:8px;}
+  .field input{
+    width:100%;border:0;border-bottom:1px solid #d9d0bd;background:transparent;
+    font-family:'Noto Serif SC',serif;font-size:19px;color:var(--ink);
+    padding:6px 2px 9px;outline:none;
+  }
+  .field input:focus{border-bottom-color:var(--red);}
+  .field input::placeholder{color:#c3bbaa;}
+
+  .groups{margin-top:22px;border-top:1px solid var(--line);}
+  .grow{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);}
+  .gidx{
+    flex:none;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif SC',serif;font-size:12px;color:var(--faint);
+  }
+  .gname{flex:1;min-width:0;font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:16px;letter-spacing:.02em;line-height:1.55;overflow-wrap:anywhere;}
+  .gin{flex:none;display:flex;align-items:baseline;gap:4px;}
+  .gin input{
+    width:80px;border:0;border-bottom:1px solid #d9d0bd;background:transparent;
+    text-align:right;font-family:'Noto Serif SC',serif;font-size:22px;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+    padding:2px 2px 5px;outline:none;appearance:textfield;-moz-appearance:textfield;
+  }
+  .gin input::-webkit-outer-spin-button,
+  .gin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .gin input:focus{border-bottom-color:var(--red);}
+  .gin i{font-style:normal;font-size:11.5px;color:var(--faint);}
+
+  .primary{
+    width:100%;margin-top:24px;padding:15px;border:0;border-radius:2px;
+    background:var(--ink);color:#f7f4ee;font:inherit;font-size:15px;letter-spacing:.26em;
+    cursor:pointer;
+  }
+  .primary:active{background:#000;}
+  .primary[disabled]{opacity:.55;}
+  .msg{min-height:22px;margin:12px 0 0;font-size:12.5px;text-align:center;line-height:1.7;}
+  .msg.err{color:var(--red);}
+  .msg.ok{color:#4d6b46;}
+  .msg .link{
+    color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .note{
+    margin-top:22px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:11.5px;color:#a49c8b;line-height:1.95;
+  }
+
+  /* ===== 汇总 ===== */
+  .roomline{display:flex;align-items:center;gap:2px;flex-wrap:wrap;}
+  .roomline + .roomline{margin-top:4px;}
+  .board{margin-top:8px;}
+  .bhead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:16px 0 0;font-size:10.5px;letter-spacing:.16em;color:#b7af9e;
+  }
+  .brow{
+    display:flex;align-items:baseline;gap:14px;
+    padding:30px 0;border-bottom:1px solid var(--line);
+  }
+  .brow:first-child{border-top:1px solid var(--line);}
+  .brow .rk{
+    flex:none;width:62px;display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;letter-spacing:.1em;color:var(--sub);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--silver);flex:none;}
+  .brow.top .dot{background:var(--gold);}
+  .brow.r2 .dot{background:var(--silver);}
+  .brow.r3 .dot{background:var(--bronze);}
+  .brow .nm{
+    flex:1;min-width:0;font-family:'Noto Serif SC',serif;font-size:19px;
+    letter-spacing:.03em;line-height:1.4;
+  }
+  .brow .sc{
+    flex:none;white-space:nowrap;display:inline-flex;align-items:baseline;
+    font-family:'Noto Serif SC',serif;font-size:33px;font-weight:600;
+    font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.01em;
+  }
+  .brow .sc small{font-size:10.5px;color:var(--faint);font-weight:400;margin-left:5px;letter-spacing:.05em;}
+  .brow.top .sc{color:var(--red);}
+  .syncerr{margin-top:18px;text-align:center;font-size:11px;color:#bdb5a4;}
+
+  /* ===== 评委明细 ===== */
+  .people{margin-top:44px;border-top:1px solid var(--line);}
+  .plegend{font-size:10.5px;color:#b7af9e;padding:11px 0 3px;letter-spacing:.02em;}
+  .prow{
+    display:flex;align-items:baseline;gap:12px;
+    padding:13px 0;border-bottom:1px solid #efe9dc;
+  }
+  .prow .pnm{
+    flex:1;min-width:0;font-size:15px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .prow .psc{
+    flex:none;display:flex;gap:8px;
+    font-family:'Noto Serif SC',serif;font-size:15.5px;
+    font-variant-numeric:tabular-nums;color:#443f35;
+  }
+  .prow .psc span{width:54px;text-align:right;}
+  .bfoot{display:flex;justify-content:center;gap:24px;margin-top:28px;}
+
+  .empty{
+    border:1px dashed var(--line);padding:34px 18px;text-align:center;
+    color:var(--faint);font-size:13px;margin-top:16px;line-height:1.9;
+  }
+  .empty b{display:block;font-family:'Noto Serif SC',serif;font-size:15px;color:var(--sub);margin-bottom:6px;}
+
+  [hidden]{display:none !important;}
+
+  /* 大屏投影时放大 */
+  @media (min-width:760px){
+    .wrap{max-width:660px;}
+    .brow{padding:36px 0;}
+    .brow .nm{font-size:23px;}
+    .brow .sc{font-size:42px;}
+    .brow .rk{width:74px;font-size:12.5px;}
+    .prow{padding:15px 0;}
+    .prow .pnm{font-size:16px;}
+    .prow .psc{font-size:17px;}
+    .prow .psc span{width:60px;}
+  }
+  @media(max-width:520px){.grow{align-items:flex-start;flex-wrap:wrap}.gidx{margin-top:3px}.gname{flex:1 1 calc(100% - 48px)}.gin{margin-left:42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow" id="brand">Three Works · Scoring Desk<span id="adminTag" hidden>　· 管理</span></div>
+    <h1 id="pageTitle">评分台</h1>
+    <p style="margin:8px 0 0;color:var(--sub);font-size:13px">三部作品 · 百分制评分</p>
+
+    <div class="unlock" id="unlockBox" hidden>
+      <input id="passInput" type="password" inputmode="numeric" maxlength="12" placeholder="管理口令" autocomplete="off" aria-label="管理口令">
+      <button class="mini" id="passOk">进入</button>
+      <button class="mini" id="passCancel">取消</button>
+    </div>
+
+    <div class="room" id="roomBar" hidden>
+      <div class="roomline">
+        <span>房间码</span>
+        <code id="roomCode">—</code>
+      </div>
+      <div class="roomline">
+        <button class="mini" id="copyLink">复制评委链接</button>
+        <button class="mini" id="copyBoard">复制看分链接</button>
+        <button class="mini" id="exportBtn">导出 CSV</button>
+        <button class="mini" id="newRoom">换房间</button>
+        <button class="mini" id="logout">退出管理</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab on" data-view="input">打分<b id="tabCount"></b></button>
+    <button class="tab" data-view="board" id="tabBoard" hidden>最终分数</button>
+  </nav>
+
+  <!-- ===== 视图：打分 ===== -->
+  <section id="view-input">
+    <div class="field">
+      <label>你的名字</label>
+      <input id="judgeName" placeholder="如：张三" maxlength="12" autocomplete="off" aria-label="评委姓名">
+    </div>
+
+    <div class="groups" id="groups"></div>
+
+    <button class="primary" id="submitBtn">提 交 分 数</button>
+    <p class="msg" id="msg"></p>
+
+    <div class="note">
+      同一个名字重复提交，会以最后一次为准。<br>
+      提交完成后分数直接汇总，名次由管理员公布。
+    </div>
+  </section>
+
+  <!-- ===== 视图：汇总 ===== -->
+  <section id="view-board" hidden>
+    <div class="bhead" id="bhead" hidden><span>名次 · 作品</span><span>平均分</span></div>
+    <div class="board" id="board"></div>
+
+    <div class="people" id="people" hidden>
+      <div class="plegend" id="legend">依次为：金声夺人 · 气韵回响 · 声入人心</div>
+      <div id="detail"></div>
+    </div>
+
+    <div class="bfoot">
+      <button class="mini" id="copyBoardB">复制看分链接</button>
+      <button class="mini" id="exportBtnB">导出 CSV</button>
+      <button class="mini" id="logoutB">退出管理</button>
+    </div>
+
+    <p class="syncerr" id="syncErr" hidden>更新失败，稍后自动重试</p>
+  </section>
+
+</div>
+
+<script>
+/* ================= 常量 ================= */
+var GROUPS = ['接力', '梦游天姥吟留别', '祖国是一首唱不完的恋歌'];
+var IDX = ['壹', '贰', '叁'];
+var DEFAULT_ROOM = 'threeworks-zgqlg-2026';
+/* 多主机：主站挂了自动落到镜像，读的时候三个都读、按 名字+时间 去重 */
+var HOSTS = ['https://ntfy.sh/', 'https://ntfy.envs.net/', 'https://ntfy.mzte.de/'];
+var LS = 'score-desk-threeworks-v1';
+var PASS = '888888';
+var APP_ID = 'jpscore-threeworks-zgqlg-v1';
+
+/* ================= 状态 ================= */
+var state = {
+  room: DEFAULT_ROOM,
+  name: '',
+  remote: [],
+  excluded: [],
+  lastSync: 0,
+  view: 'input',
+  admin: false,
+  pinBoard: false,
+  busy: false
+};
+var timer = null;
+var taps = 0, tapTimer = null;
+
+function load() {
+  try {
+    var d = JSON.parse(localStorage.getItem(LS) || '{}');
+    if (d && typeof d === 'object') {
+      if (typeof d.room === 'string' && d.room) state.room = d.room;
+      if (typeof d.name === 'string') state.name = d.name;
+      if (d.admin === true) state.admin = true;
+      if (Array.isArray(d.excluded)) state.excluded = d.excluded.filter(function (x) { return typeof x === 'string'; });
+    }
+  } catch (e) {}
+  var h = location.hash || '', q = location.search || '';
+  var m = h.match(/r=([A-Za-z0-9_\-]+)/) || q.match(/[?&]r=([A-Za-z0-9_\-]+)/);
+  if (m) state.room = m[1];
+  if (/(^|[#&])admin(=|&|$)/.test(h) || /[?&]admin=1(&|$)/.test(q)) { state.admin = true; state.pinBoard = true; }
+}
+function save() {
+  try {
+    localStorage.setItem(LS, JSON.stringify({
+      room: state.room, name: state.name, admin: state.admin, excluded: state.excluded
+    }));
+  } catch (e) {}
+}
+
+/* ================= 数据 ================= */
+function isScore(k) { return typeof k === 'number' && isFinite(k) && k >= 0 && k <= 100; }
+
+/* 同一名字保留最新一条 */
+function submissions() {
+  var map = {};
+  state.remote.forEach(function (m) {
+    var key = m.name;
+    if (!map[key] || m.t >= map[key].t) map[key] = m;
+  });
+  var out = Object.keys(map).map(function (k) { return map[k]; });
+  out.sort(function (a, b) { return a.t - b.t; });
+  return out;
+}
+
+function stats() {
+  var subs = submissions().filter(function (s) {
+    return state.excluded.indexOf(s.name) === -1;
+  });
+  var rows = GROUPS.map(function (g, i) {
+    var sum = 0, n = 0, mx = null, mn = null;
+    subs.forEach(function (s) {
+      var v = s.s[i];
+      if (!isScore(v)) return;
+      sum += v; n++;
+      if (mx === null || v > mx) mx = v;
+      if (mn === null || v < mn) mn = v;
+    });
+    return { name: g, count: n, avg: n ? sum / n : null, max: mx, min: mn };
+  });
+  return { subs: subs, rows: rows };
+}
+
+function ranked() {
+  var rows = stats().rows.filter(function (r) { return r.avg !== null; });
+  rows.sort(function (a, b) { return b.avg - a.avg; });
+  rows.forEach(function (r) {
+    r.rank = 1 + rows.filter(function (o) { return o.avg > r.avg + 1e-9; }).length;
+  });
+  return rows;
+}
+
+function fmt(v) { return (v === null || v === undefined || !isFinite(v)) ? '—' : v.toFixed(2); }
+function hhmm(t) {
+  if (!t) return '';
+  var d = new Date(t);
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ================= 接口 ================= */
+function postOne(host, payload) {
+  return fetch(host + encodeURIComponent(state.room), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify(payload)
+  }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return true;
+  });
+}
+
+function publish(name, scores) {
+  var payload = { app: APP_ID, n: name, s: scores, t: Date.now() };
+  var jobs = HOSTS.map(function (h) {
+    return postOne(h, payload).then(function () { return true; })
+      .catch(function () { return false; });
+  });
+  return Promise.all(jobs).then(function (res) {
+    if (res.indexOf(true) === -1) throw new Error('网络不通');
+    return true;
+  });
+}
+
+function parseList(txt) {
+  var list = [];
+  txt.split('\n').forEach(function (line) {
+    line = line.trim();
+    if (!line) return;
+    var o;
+    try { o = JSON.parse(line); } catch (e) { return; }
+    if (o.event !== 'message' || !o.message) return;
+    var p;
+    try { p = JSON.parse(o.message); } catch (e) { return; }
+    if (!p || p.app !== APP_ID) return;
+    if (typeof p.n !== 'string' || !p.n.trim()) return;
+    if (!Array.isArray(p.s) || p.s.length !== GROUPS.length) return;
+    var s = p.s.map(Number);
+    if (!s.every(isScore)) return;
+    list.push({ name: p.n.trim().slice(0, 12), s: s, t: (o.time || 0) * 1000 });
+  });
+  return list;
+}
+
+function pullOne(host) {
+  var url = host + encodeURIComponent(state.room) + '/json?poll=1&since=all&_=' + Date.now();
+  return fetch(url, { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function (txt) { return { ok: true, list: parseList(txt) }; })
+    .catch(function () { return { ok: false, list: [] }; });
+}
+
+function pull() {
+  return Promise.all(HOSTS.map(pullOne)).then(function (res) {
+    var seen = {}, all = [], anyOk = false;
+    res.forEach(function (r) {
+      if (r.ok) anyOk = true;
+      r.list.forEach(function (m) {
+        var k = m.name + '|' + m.t + '|' + m.s.join(',');
+        if (seen[k]) return;
+        seen[k] = 1;
+        all.push(m);
+      });
+    });
+    if (!anyOk) throw new Error('网络不通');
+    state.remote = all;
+    state.lastSync = Date.now();
+    return all;
+  });
+}
+
+/* ================= 渲染 ================= */
+function renderGroups() {
+  var box = document.getElementById('groups');
+  box.innerHTML = '';
+  GROUPS.forEach(function (g, i) {
+    var row = document.createElement('div');
+    row.className = 'grow';
+    row.innerHTML =
+      '<div class="gidx">' + IDX[i] + '</div>' +
+      '<div class="gname">' + g + '</div>' +
+      '<div class="gin"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" ' +
+        'data-i="' + i + '" placeholder="0" aria-label="' + g + '分数"><i>/100</i></div>';
+    box.appendChild(row);
+  });
+  var inputs = gInputs();
+  inputs.forEach(function (inp, i) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (i < inputs.length - 1) inputs[i + 1].focus();
+        else doSubmit();
+      }
+    });
+  });
+}
+function gInputs() {
+  return Array.prototype.slice.call(document.querySelectorAll('#groups input'));
+}
+
+function renderRoom() {
+  document.getElementById('roomCode').textContent = state.room;
+}
+
+function renderTabCount() {
+  var n = stats().subs.length;
+  document.getElementById('tabCount').textContent = (state.admin && n) ? n : '';
+}
+
+/* ================= 角色 ================= */
+function applyRole() {
+  document.getElementById('roomBar').hidden = !state.admin;
+  document.getElementById('tabBoard').hidden = !state.admin;
+  document.getElementById('adminTag').hidden = !state.admin;
+  if (!state.admin && state.view === 'board') setView('input');
+  renderTabCount();
+  if (state.admin) refresh(true);
+}
+
+function onBrandTap() {
+  taps++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(function () { taps = 0; }, 2600);
+  if (taps >= 5) { taps = 0; showUnlock(); }
+}
+function showUnlock() {
+  var box = document.getElementById('unlockBox');
+  box.hidden = false;
+  var el = document.getElementById('passInput');
+  el.value = '';
+  try { el.focus(); } catch (e) {}
+}
+function tryUnlock() {
+  var v = document.getElementById('passInput').value.trim();
+  if (v === PASS) {
+    state.admin = true;
+    save();
+    document.getElementById('unlockBox').hidden = true;
+    applyRole();
+    setView('board');
+  } else {
+    document.getElementById('passInput').value = '';
+    alert('口令不对');
+  }
+}
+function logout() {
+  if (!confirm('退出管理？这台设备将看不到最终分数。')) return;
+  state.admin = false;
+  state.view = 'input';
+  save();
+  applyRole();
+  setView('input');
+  window.scrollTo({ top: 0 });
+}
+
+function renderBoard() {
+  var st = stats();
+  var board = document.getElementById('board');
+  var people = document.getElementById('people');
+  var detail = document.getElementById('detail');
+  var list = ranked();
+
+  if (!list.length) {
+    board.innerHTML = '<div class="empty"><b>还没有人提交</b>' +
+      (state.lastSync ? '评委提交后，这里会自动出现名次和平均分。' : '正在连接…') + '</div>';
+    detail.innerHTML = '';
+    people.hidden = true;
+    document.getElementById('bhead').hidden = true;
+    renderTabCount();
+    return;
+  }
+
+  board.innerHTML = list.map(function (r) {
+    var cls = 'brow' + (r.rank === 1 ? ' top' : (r.rank === 2 ? ' r2' : (r.rank === 3 ? ' r3' : '')));
+    return '<div class="' + cls + '">' +
+      '<span class="rk"><i class="dot"></i>第 ' + r.rank + ' 名</span>' +
+      '<span class="nm">' + r.name + '</span>' +
+      '<span class="sc">' + fmt(r.avg) + '</span>' +
+    '</div>';
+  }).join('');
+
+  detail.innerHTML = '';
+  people.hidden = true;
+  document.getElementById('bhead').hidden = false;
+
+  renderTabCount();
+}
+
+/* ================= 动作 ================= */
+function setMsg(text, kind) {
+  var el = document.getElementById('msg');
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+  el.innerHTML = text || '';
+}
+
+function doSubmit() {
+  if (state.busy) return;
+  var name = document.getElementById('judgeName').value.trim();
+  var scores = [];
+  var bad = '';
+
+  gInputs().forEach(function (inp, i) {
+    var raw = inp.value.trim();
+    if (raw === '') { if (!bad) bad = '第' + (i + 1) + '个作品还没打分'; return; }
+    var v = Number(raw);
+    if (!isFinite(v)) { if (!bad) bad = '第' + (i + 1) + '个作品不是有效数字'; return; }
+    if (v < 0 || v > 100) { if (!bad) bad = '第' + (i + 1) + '个作品需在 0—100 之间'; return; }
+    scores.push(Math.round(v * 100) / 100);
+  });
+  if (!name) { setMsg('先填一下你的名字，汇总时要用它区分评委。', 'err'); return; }
+  if (bad) { setMsg(bad, 'err'); return; }
+  if (scores.length !== GROUPS.length) { setMsg(GROUPS.length + ' 个作品的分数都要填。', 'err'); return; }
+
+  state.busy = true;
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '提 交 中…';
+  setMsg('正在上传…');
+
+  state.name = name;
+  save();
+
+  publish(name, scores).then(function () {
+    btn.disabled = false;
+    btn.textContent = '提 交 分 数';
+    state.busy = false;
+    setMsg('已提交 · ' + esc(name) + '　' + scores.map(fmt).join(' / ') +
+      (state.admin ? '<br><span class="link" id="goBoard">去看最终分数 →</span>' : ''), 'ok');
+    var go = document.getElementById('goBoard');
+    if (go) go.addEventListener('click', function () { setView('board'); });
+    gInputs().forEach(function (i) { i.value = ''; });
+    gInputs()[0].focus();
+  }).catch(function (e) {
+    btn.disabled = false;
+    btn.textContent = '提 交 分 数';
+    state.busy = false;
+    setMsg('没提交成功（' + (e && e.message ? e.message : '网络错误') +
+      '）。检查一下网络，再点一次提交即可。', 'err');
+  });
+}
+
+function refresh(silent) {
+  var err = document.getElementById('syncErr');
+  pull().then(function (list) {
+    err.hidden = true;
+    renderBoard();
+  }).catch(function (e) {
+    err.hidden = false;
+    renderBoard();
+  });
+}
+
+function exportCsv() {
+  var st = stats();
+  if (!st.subs.length) { alert('还没有可导出的分数'); return; }
+  var lines = [];
+  lines.push(['序号', '评委'].concat(GROUPS).concat(['提交时间']).join(','));
+  st.subs.forEach(function (s, i) {
+    lines.push([i + 1, '"' + s.name.replace(/"/g, '""') + '"'].concat(GROUPS.map(function (_, k) { return s.s[k]; })).concat([hhmm(s.t)]).join(','));
+  });
+  lines.push('');
+  lines.push(['平均分', st.subs.length + ' 人'].concat(st.rows.map(function (r) { return fmt(r.avg); })).join(','));
+  var rk = ranked();
+  lines.push(['名次', ''].concat(rk.map(function (r) { return '第' + r.rank + '名'; })).join(','));
+
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '评分结果-' + state.room + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+}
+
+function setView(v) {
+  if (v === 'board' && !state.admin) return;
+  state.view = v;
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.classList.toggle('on', t.getAttribute('data-view') === v);
+  });
+  document.getElementById('view-input').hidden = v !== 'input';
+  document.getElementById('view-board').hidden = v !== 'board';
+  var t = (v === 'board') ? '得分情况' : '评分台';
+  document.getElementById('pageTitle').textContent = t;
+  document.title = t;
+  document.getElementById('roomBar').hidden = !state.admin || v === 'board';
+  window.scrollTo({ top: 0 });
+  if (v === 'board') refresh(true);
+  tickTimer();
+}
+
+function tickTimer() {
+  if (timer) { clearInterval(timer); timer = null; }
+  if (state.view !== 'board') return;
+  timer = setInterval(function () {
+    if (document.visibilityState === 'visible') refresh(true);
+  }, 6000);
+}
+
+function copyUrl(url, tip) {
+  var done = function () { alert(tip + '\n\n' + url); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(function () {
+      prompt(tip + '（长按全选复制）', url);
+    });
+  } else {
+    prompt(tip + '（长按全选复制）', url);
+  }
+}
+function baseUrl() { return location.href.split('#')[0]; }
+
+/* 评委链接：只进打分页 */
+function copyLink() {
+  copyUrl(baseUrl() + '?r=' + state.room, '评委链接已复制，发给评委即可：');
+}
+
+/* 汇总链接：打开即管理员视图 */
+function copyBoardLink() {
+  copyUrl(baseUrl() + '?r=' + state.room + '&admin=1', '看分链接已复制，打开就是最终分数页（等同管理权限，别外传）：');
+}
+
+function newRoom() {
+  var code = 'jpscore-' + Math.random().toString(36).slice(2, 8);
+  if (!confirm('换到新房间？旧房间的分数不会迁移，新链接要重新发给评委。')) return;
+  state.room = code;
+  state.remote = [];
+  save();
+  history.replaceState(null, '', '?r=' + code);
+  renderRoom();
+  setView('input');
+  alert('新房间码：' + code + '\n\n点「复制评委链接」把新链接发给评委。');
+}
+
+/* ================= 启动 ================= */
+load();
+/* 只有带明确看分信号（?v=版本号 / ?b=1 / ?admin=1，或 hash 里的 admin）才进结果页；
+   其余地址（含裸链、打分链接）默认进打分页，避免课件超链接截断参数后误落结果页。 */
+var boardSignal = /[?&](b=1|v=\d+|admin=1)(&|$)/.test(location.search || '') || /(^|[#&])admin(=|&|$)/.test(location.hash || '');
+if (boardSignal) {
+  state.admin = true; state.pinBoard = true;
+}
+renderGroups();
+renderRoom();
+document.getElementById('judgeName').value = state.name || '';
+document.getElementById('judgeName').addEventListener('input', function (e) {
+  state.name = e.target.value;
+  save();
+});
+document.getElementById('judgeName').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); gInputs()[0].focus(); }
+});
+document.getElementById('submitBtn').addEventListener('click', doSubmit);
+document.getElementById('exportBtn').addEventListener('click', exportCsv);
+document.getElementById('copyLink').addEventListener('click', copyLink);
+document.getElementById('copyBoard').addEventListener('click', copyBoardLink);
+document.getElementById('copyBoardB').addEventListener('click', copyBoardLink);
+document.getElementById('newRoom').addEventListener('click', newRoom);
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () { setView(t.getAttribute('data-view')); });
+});
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && state.view === 'board') refresh(true);
+});
+
+/* 管理员入口：连点页头标识 5 下 */
+document.getElementById('brand').addEventListener('click', onBrandTap);
+document.getElementById('passOk').addEventListener('click', tryUnlock);
+document.getElementById('passCancel').addEventListener('click', function () {
+  document.getElementById('unlockBox').hidden = true;
+  taps = 0;
+});
+document.getElementById('passInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); }
+});
+document.getElementById('logout').addEventListener('click', logout);
+document.getElementById('exportBtnB').addEventListener('click', exportCsv);
+document.getElementById('logoutB').addEventListener('click', logout);
+
+document.getElementById('legend').textContent = '依次为：' + GROUPS.join(' · ');
+
+/* 按角色初始化：评委只看到打分页 */
+applyRole();
+if (state.pinBoard) setView('board');
+</script>
+</body>
+</html>
+
+
